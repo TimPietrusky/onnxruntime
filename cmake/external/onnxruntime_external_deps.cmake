@@ -646,16 +646,6 @@ if (onnxruntime_USE_WEBGPU)
     # vcpkg does not support Emscripten yet
     find_package(dawn REQUIRED)
   else()
-    # Use ccache for Dawn compilation if available and not already configured
-    if (NOT CMAKE_C_COMPILER_LAUNCHER AND NOT CMAKE_CXX_COMPILER_LAUNCHER)
-      find_program(CCACHE_PROGRAM ccache)
-      if (CCACHE_PROGRAM)
-        message(STATUS "ccache found: ${CCACHE_PROGRAM} - enabling for Dawn build")
-        set(CMAKE_C_COMPILER_LAUNCHER "${CCACHE_PROGRAM}" CACHE STRING "" FORCE)
-        set(CMAKE_CXX_COMPILER_LAUNCHER "${CCACHE_PROGRAM}" CACHE STRING "" FORCE)
-      endif()
-    endif()
-
     #
     # Please keep the following in sync with cmake/vcpkg-ports/dawn/portfile.cmake
     #
@@ -821,7 +811,20 @@ if (onnxruntime_USE_WEBGPU)
       )
     endif()
 
-    onnxruntime_fetchcontent_makeavailable(dawn)
+    # Use ccache for Dawn compilation if available and not already configured
+    find_program(CCACHE_PROGRAM ccache)
+    if (CCACHE_PROGRAM AND NOT CMAKE_C_COMPILER_LAUNCHER)
+      message(STATUS "ccache found: ${CCACHE_PROGRAM} - enabling for Dawn build")
+      set(_ort_saved_c_launcher "${CMAKE_C_COMPILER_LAUNCHER}")
+      set(_ort_saved_cxx_launcher "${CMAKE_CXX_COMPILER_LAUNCHER}")
+      set(CMAKE_C_COMPILER_LAUNCHER "${CCACHE_PROGRAM}")
+      set(CMAKE_CXX_COMPILER_LAUNCHER "${CCACHE_PROGRAM}")
+      onnxruntime_fetchcontent_makeavailable(dawn)
+      set(CMAKE_C_COMPILER_LAUNCHER "${_ort_saved_c_launcher}")
+      set(CMAKE_CXX_COMPILER_LAUNCHER "${_ort_saved_cxx_launcher}")
+    else()
+      onnxruntime_fetchcontent_makeavailable(dawn)
+    endif()
   endif()
 
   if (NOT CMAKE_SYSTEM_NAME STREQUAL "Emscripten")
