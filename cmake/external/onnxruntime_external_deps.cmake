@@ -646,6 +646,16 @@ if (onnxruntime_USE_WEBGPU)
     # vcpkg does not support Emscripten yet
     find_package(dawn REQUIRED)
   else()
+    # Use ccache for Dawn compilation if available and not already configured
+    if (NOT CMAKE_C_COMPILER_LAUNCHER AND NOT CMAKE_CXX_COMPILER_LAUNCHER)
+      find_program(CCACHE_PROGRAM ccache)
+      if (CCACHE_PROGRAM)
+        message(STATUS "ccache found: ${CCACHE_PROGRAM} - enabling for Dawn build")
+        set(CMAKE_C_COMPILER_LAUNCHER "${CCACHE_PROGRAM}" CACHE STRING "" FORCE)
+        set(CMAKE_CXX_COMPILER_LAUNCHER "${CCACHE_PROGRAM}" CACHE STRING "" FORCE)
+      endif()
+    endif()
+
     #
     # Please keep the following in sync with cmake/vcpkg-ports/dawn/portfile.cmake
     #
