@@ -272,6 +272,14 @@ if("${CMAKE_C_COMPILER_ID}" STREQUAL "GNU" AND CMAKE_C_COMPILER_VERSION VERSION_
   message(FATAL_ERROR  "GCC version must be greater than or equal to 11.1")
 endif()
 
+# Use ccache for Dawn compilation if available and not already configured
+find_program(CCACHE_PROGRAM ccache)
+if (CCACHE_PROGRAM AND NOT CMAKE_C_COMPILER_LAUNCHER)
+  message(STATUS "ccache found: ${CCACHE_PROGRAM} - enabling ...")
+  set(CMAKE_C_COMPILER_LAUNCHER "${CCACHE_PROGRAM}")
+  set(CMAKE_CXX_COMPILER_LAUNCHER "${CCACHE_PROGRAM}")
+endif()
+
 include(detect_onnxruntime_target_platform.cmake)
 
 # ENABLE_TRAINING includes all training functionality
