@@ -84,11 +84,17 @@ jobs:
     parameters:
       Dockerfile: tools/ci_build/github/linux/docker/inference/${{ parameters.arch }}/python/cpu/Dockerfile
       Context: tools/ci_build/github/linux/docker/inference/${{ parameters.arch }}/python/cpu
-      DockerBuildArgs: "--build-arg BUILD_UID=$( id -u )"
+      DockerBuildArgs: >-
+        --network=host
+        --secret id=PIP_INDEX_URL
+        --secret id=CARGO_CONFIG,src=$(HOME)/.cargo/config.toml
+        --build-arg BUILD_UID=$( id -u )
       Repository: onnxruntimecpubuildpython${{ parameters.arch }}
 
   - task: Bash@3
     displayName: 'Build Python Wheel'
+    env:
+      SYSTEM_ACCESSTOKEN: $(System.AccessToken)
     inputs:
       targetType: filePath
       filePath: tools/ci_build/github/linux/run_python_dockerbuild.sh
